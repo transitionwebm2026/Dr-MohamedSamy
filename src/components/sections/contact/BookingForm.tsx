@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Clock, MapPin, MessageSquare, Phone, User } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
@@ -98,11 +98,12 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-5">
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            <label htmlFor="booking-name" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
               <User className="size-4 text-brand-rose" />
               {t("nameLabel")}
             </label>
             <input
+              id="booking-name"
               type="text"
               required
               value={name}
@@ -113,11 +114,12 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
           </div>
 
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            <label htmlFor="booking-phone" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
               <Phone className="size-4 text-brand-rose" />
               {t("phoneLabel")}
             </label>
             <input
+              id="booking-phone"
               type="tel"
               dir="ltr"
               required
@@ -129,11 +131,12 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
           </div>
 
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            <label htmlFor="booking-service" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
               <MessageSquare className="size-4 text-brand-rose" />
               {t("serviceLabel")}
             </label>
             <select
+              id="booking-service"
               required
               value={service}
               onChange={(e) => setService(e.target.value)}
@@ -152,11 +155,12 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
 
           {branchOptions.length > 0 && (
             <div>
-              <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+              <label htmlFor="booking-branch" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
                 <MapPin className="size-4 text-brand-rose" />
                 {t("branchLabel")}
               </label>
               <select
+                id="booking-branch"
                 required
                 value={branch}
                 onChange={(e) => handleBranchChange(e.target.value)}
@@ -175,11 +179,11 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
           )}
 
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            <label htmlFor="booking-date" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
               <Clock className="size-4 text-brand-rose" />
               {t("dateLabel")}
             </label>
-            <select value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass}>
+            <select id="booking-date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass}>
               <option value="" className={optionClass}>
                 {t("datePlaceholder")}
               </option>
@@ -192,11 +196,12 @@ export function BookingForm({ locations = [] }: { locations?: DynamicItem[] }) {
           </div>
 
           <div>
-            <label className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
+            <label htmlFor="booking-notes" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-brand-ink">
               <MessageSquare className="size-4 text-brand-rose" />
               {t("notesLabel")}
             </label>
             <textarea
+              id="booking-notes"
               rows={4}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

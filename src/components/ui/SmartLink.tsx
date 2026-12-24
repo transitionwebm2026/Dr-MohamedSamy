@@ -1,5 +1,3 @@
-"use client";
-
 import { Link } from "@/i18n/navigation";
 
 type SmartLinkProps = Omit<React.ComponentPropsWithoutRef<"a">, "href"> & { href: string };

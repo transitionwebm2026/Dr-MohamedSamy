@@ -1,14 +1,12 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { Stethoscope } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 
 export function DoctorMessage({ content }: { content?: Record<string, unknown> }) {
   const t = useTranslations("aboutPage.message");
-  const imageUrl = typeof content?.imageUrl === "string" && content.imageUrl ? content.imageUrl : "/images/doctor-avatar.jpg";
+  const imageUrl = typeof content?.imageUrl === "string" && content.imageUrl ? content.imageUrl : "/images/doctor-avatar.webp";
 
   return (
     <section className="relative py-20 sm:py-28">

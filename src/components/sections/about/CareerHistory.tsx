@@ -1,6 +1,4 @@
-"use client";
-
-import { motion, type Variants } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -8,37 +6,6 @@ import { cn } from "@/lib/utils";
 import { careerHistory } from "@/lib/data";
 import { findItem } from "@/lib/cms/helpers";
 import type { DynamicItem } from "@/lib/supabase/types";
-
-const containerVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.22, delayChildren: 0.1 } },
-};
-
-const itemVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08 } },
-};
-
-const iconVariants: Variants = {
-  hidden: { opacity: 0, y: 30, scale: 0.4, rotate: -12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotate: 0,
-    transition: { type: "spring", stiffness: 260, damping: 18, mass: 0.8 },
-  },
-};
-
-const ringVariants: Variants = {
-  hidden: { scale: 1, opacity: 0 },
-  visible: { scale: [1, 2], opacity: [0.55, 0], transition: { duration: 0.7, ease: "easeOut" } },
-};
-
-const textVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
-};
 
 export function CareerHistory({ items = [] }: { items?: DynamicItem[] }) {
   const t = useTranslations("aboutPage.career");
@@ -62,28 +29,20 @@ export function CareerHistory({ items = [] }: { items?: DynamicItem[] }) {
             className="gradient-brand absolute top-8 right-0 left-0 hidden h-0.5 lg:block"
           />
 
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            className="grid gap-8 lg:grid-cols-5"
-          >
-            {careerHistory.map((step) => {
+          <div className="grid gap-8 lg:grid-cols-5">
+            {careerHistory.map((step, i) => {
               const dbItem = findItem(items, step.key);
               const year = typeof dbItem?.extra?.year === "string" ? dbItem.extra.year : step.year;
 
               return (
               <motion.div
                 key={step.key}
-                variants={itemVariants}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.1 }}
                 className="relative flex flex-col items-center text-center"
               >
-                <motion.div
-                  variants={iconVariants}
-                  className="relative z-10 flex size-16 items-center justify-center rounded-2xl"
-                >
-                  <motion.span variants={ringVariants} className="absolute inset-0 rounded-2xl bg-brand-rose/50" />
+                <div className="relative z-10 flex size-16 items-center justify-center rounded-2xl">
                   <span className="gradient-brand glow-border absolute inset-0 rounded-2xl border border-white/25" />
                   <step.icon className="relative z-10 size-7 text-white" />
                   {year && (
@@ -97,20 +56,20 @@ export function CareerHistory({ items = [] }: { items?: DynamicItem[] }) {
                       {year}
                     </span>
                   )}
-                </motion.div>
-                <motion.h3 variants={textVariants} className="mt-5 text-base font-bold text-brand-ink">
+                </div>
+                <h3 className="mt-5 text-base font-bold text-brand-ink">
                   {t(`items.${step.key}.title`)}
-                </motion.h3>
-                <motion.p variants={textVariants} className="mt-1 text-xs font-semibold text-brand-rose">
+                </h3>
+                <p className="mt-1 text-xs font-semibold text-brand-rose">
                   {t(`items.${step.key}.place`)}
-                </motion.p>
-                <motion.p variants={textVariants} className="mt-2 text-sm leading-relaxed text-brand-ink-muted">
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-brand-ink-muted">
                   {t(`items.${step.key}.description`)}
-                </motion.p>
+                </p>
               </motion.div>
               );
             })}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

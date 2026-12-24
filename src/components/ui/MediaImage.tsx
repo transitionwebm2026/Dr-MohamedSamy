@@ -1,30 +1,26 @@
-"use client";
-
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import { type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MediaPlaceholder } from "@/components/ui/MediaPlaceholder";
 
 /**
  * A real photo (src) with the same shape/ratio as MediaPlaceholder, falling
- * back to that icon+gradient placeholder automatically if the file isn't
- * there yet — drop a matching image into /public/images/services/ and it
- * swaps in with zero code changes.
+ * back to that icon+gradient placeholder when there is no photo (or it fails
+ * to load — the placeholder sits underneath the image, so a broken URL just
+ * reveals it, with no client-side error handler needed).
  *
- * The load check happens via a detached JS Image() inside useEffect rather
- * than an onError on the rendered <img> — attaching the SSR'd <img>'s src
- * directly races hydration (the browser can fire its native error before
- * React finishes hydrating and attaches the listener, silently losing the
- * event). Building the probe entirely inside an effect guarantees the
- * listener is attached before the request starts.
+ * Server component on purpose: renders through next/image (automatic
+ * AVIF/WebP, responsive sizes, real lazy-loading) and ships no JS.
  */
 type MediaImageProps = {
-  src: string;
+  src?: string | null;
   alt: string;
   icon: LucideIcon;
   ratio?: "video" | "square" | "portrait";
   className?: string;
   iconClassName?: string;
+  priority?: boolean;
+  sizes?: string;
 };
 
 const ratioClasses: Record<NonNullable<MediaImageProps["ratio"]>, string> = {
@@ -33,26 +29,17 @@ const ratioClasses: Record<NonNullable<MediaImageProps["ratio"]>, string> = {
   portrait: "aspect-[9/16]",
 };
 
-export function MediaImage({ src, alt, icon, ratio = "video", className, iconClassName }: MediaImageProps) {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    if (!src) return;
-    let cancelled = false;
-    const probe = new window.Image();
-    probe.onload = () => {
-      if (!cancelled) setLoaded(true);
-    };
-    probe.onerror = () => {
-      if (!cancelled) setLoaded(false);
-    };
-    probe.src = src;
-    return () => {
-      cancelled = true;
-    };
-  }, [src]);
-
-  if (!loaded || !src) {
+export function MediaImage({
+  src,
+  alt,
+  icon,
+  ratio = "video",
+  className,
+  iconClassName,
+  priority,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+}: MediaImageProps) {
+  if (!src) {
     return <MediaPlaceholder icon={icon} ratio={ratio} className={className} iconClassName={iconClassName} />;
   }
 
@@ -60,13 +47,14 @@ export function MediaImage({ src, alt, icon, ratio = "video", className, iconCla
     <div
       className={cn(ratioClasses[ratio], "relative w-full overflow-hidden rounded-2xl bg-brand-surface-2", className)}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- already verified loadable above */}
-      <img
+      <Image
         src={src}
         alt={alt}
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
+        fill
+        sizes={sizes}
+        priority={priority}
+        loading={priority ? undefined : "lazy"}
+        className="object-cover text-transparent"
       />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-dark/60 to-transparent" />
     </div>

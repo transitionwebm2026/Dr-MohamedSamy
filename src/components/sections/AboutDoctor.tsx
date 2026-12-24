@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { Award, GraduationCap, Play, Stethoscope } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";

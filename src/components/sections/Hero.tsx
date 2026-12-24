@@ -1,5 +1,3 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { CalendarHeart, Stethoscope } from "lucide-react";
 import { PageHero } from "@/components/sections/PageHero";

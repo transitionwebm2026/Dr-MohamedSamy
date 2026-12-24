@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -26,13 +24,12 @@ export function SymptomTriggers() {
               whileHover={{ y: -4 }}
               className="glass relative overflow-hidden rounded-3xl border border-brand-rose/20 p-6 text-center"
             >
-              <motion.span
-                animate={{ scale: [1, 1.12, 1] }}
-                transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut", delay: i * 0.3 }}
-                className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-rose/15 text-brand-rose"
+              <span
+                style={{ animationDelay: `${i * 0.3}s` }}
+                className="animate-pulse-soft mx-auto flex size-14 items-center justify-center rounded-full bg-brand-rose/15 text-brand-rose"
               >
                 <item.icon className="size-6" />
-              </motion.span>
+              </span>
               <h3 className="mt-4 text-base font-bold text-brand-ink">{t(`items.${item.key}.title`)}</h3>
               <p className="mt-2 text-sm leading-relaxed text-brand-ink-muted">
                 {t(`items.${item.key}.description`)}

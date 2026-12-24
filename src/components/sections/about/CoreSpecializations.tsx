@@ -1,5 +1,3 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -30,7 +28,7 @@ export function CoreSpecializations({ items = [] }: { items?: DynamicItem[] }) {
               className="flex flex-col p-4 sm:p-5"
             >
               <MediaImage
-                src={findItem(items, item.key)?.image_url || `/images/about/${item.key}.jpg`}
+                src={findItem(items, item.key)?.image_url}
                 alt={t(`items.${item.key}.title`)}
                 icon={item.icon}
                 ratio="square"

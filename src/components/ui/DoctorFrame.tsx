@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { Stethoscope } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -57,13 +55,9 @@ export function DoctorFrame({ className, ratio = "portrait", src, alt = "" }: Do
           >
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.18),transparent_55%)]" />
             <div className="flex h-full w-full items-center justify-center">
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="glass flex size-24 items-center justify-center rounded-full sm:size-32"
-              >
+              <div className="animate-float-y glass flex size-24 items-center justify-center rounded-full sm:size-32">
                 <Stethoscope className="size-12 text-white/90 sm:size-16" strokeWidth={1.5} />
-              </motion.div>
+              </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-dark/70 to-transparent" />
           </div>
@@ -71,11 +65,7 @@ export function DoctorFrame({ className, ratio = "portrait", src, alt = "" }: Do
       </div>
 
       {/* glow ring accent */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-        className="pointer-events-none absolute -inset-4 -z-10 rounded-[3rem] border border-dashed border-brand-rose/30"
-      />
+      <div className="animate-spin-slow pointer-events-none absolute -inset-4 -z-10 rounded-[3rem] border border-dashed border-brand-rose/30" />
     </motion.div>
   );
 }

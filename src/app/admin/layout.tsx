@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Tajawal } from "next/font/google";
 import "../globals.css";
+import { siteConfig } from "@/lib/site-config";
 
 const tajawal = Tajawal({
   variable: "--font-tajawal",
@@ -10,6 +11,7 @@ const tajawal = Tajawal({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: "لوحة التحكم | دكتور محمد سامي",
   robots: { index: false, follow: false },
 };

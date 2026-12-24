@@ -1,5 +1,3 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { Check, PhoneCall } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -34,7 +32,7 @@ export function EndoscopyTypes({ items = [] }: { items?: DynamicItem[] }) {
                 className="flex flex-col p-5 sm:p-7"
               >
                 <MediaImage
-                  src={findItem(items, item.key)?.image_url || `/images/services/${item.key}.jpg`}
+                  src={findItem(items, item.key)?.image_url}
                   alt={t(`items.${item.key}.title`)}
                   icon={item.icon}
                   ratio="video"

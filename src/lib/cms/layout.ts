@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getGlobalSettings, getPageSections, localizedField, type SectionWithItems } from "@/lib/cms/queries";
 import { siteConfig } from "@/lib/site-config";
 import { displayPhone, displayWhatsapp } from "@/lib/phone-format";
@@ -98,7 +99,7 @@ function bySection(sections: SectionWithItems[]) {
  * dashboard hasn't filled in is left `undefined` (component falls back to its
  * static default); a section the admin hid comes back as `null`/`false`.
  */
-export async function getLayoutData(locale: string): Promise<LayoutData> {
+export const getLayoutData = cache(async function getLayoutData(locale: string): Promise<LayoutData> {
   try {
     const [global, navSections, footerSections, contactSections] = await Promise.all([
       getGlobalSettings(),
@@ -192,4 +193,4 @@ export async function getLayoutData(locale: string): Promise<LayoutData> {
     // Supabase unreachable/misconfigured — the site keeps its built-in defaults.
     return { settings: staticSettings, navbar: null, footer: null, locations: [] };
   }
-}
+});

@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { Play, X } from "lucide-react";
 import { MediaPlaceholder } from "@/components/ui/MediaPlaceholder";
 
@@ -20,14 +19,11 @@ type VideoModalProps = {
  */
 export function VideoModal({ open, videoUrl, title, onClose, closeLabel = "إغلاق" }: VideoModalProps) {
   return (
-    <AnimatePresence>
+    <>
       {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+        <div
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md"
+          className="animate-fade-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md"
         >
           <button
             onClick={onClose}
@@ -37,11 +33,7 @@ export function VideoModal({ open, videoUrl, title, onClose, closeLabel = "إغ�
             <X className="size-5" />
           </button>
 
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            transition={{ duration: 0.25 }}
+          <div
             onClick={(e) => e.stopPropagation()}
             className="flex w-full max-w-4xl flex-col items-center gap-4 p-4 sm:p-10"
           >
@@ -56,9 +48,9 @@ export function VideoModal({ open, videoUrl, title, onClose, closeLabel = "إغ�
               <MediaPlaceholder icon={Play} ratio="video" className="w-full" />
             )}
             {title && <p className="px-4 text-center text-sm font-bold text-white sm:text-base">{title}</p>}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

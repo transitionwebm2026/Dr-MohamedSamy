@@ -1,9 +1,7 @@
-"use client";
-
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Clock, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Clock, type LucideIcon } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -18,8 +16,6 @@ const categoryClass: Record<string, string> = {
   liver: "border-brand-rose/40 bg-brand-rose/20 text-brand-ink",
   endoscopy: "border-brand-light/40 bg-brand-light/20 text-brand-ink",
 };
-
-const allArticles = [featuredArticle, ...articleList, ...articleGrid];
 
 function CategoryBadge({ category, label, className }: { category: string; label: string; className?: string }) {
   const Icon = articleCategoryIcons[category as keyof typeof articleCategoryIcons];
@@ -46,15 +42,15 @@ function ReadTime({ minutes, label }: { minutes: string; label: string }) {
   );
 }
 
-function ReadMoreButton({ label, onClick }: { label: string; onClick: () => void }) {
+function ReadMoreLink({ label, href }: { label: string; href: string }) {
   return (
-    <button
-      onClick={onClick}
+    <Link
+      href={href}
       className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-rose transition-colors hover:text-brand-ink"
     >
       {label}
       <ArrowLeft className="size-4 ltr:-scale-x-100" />
-    </button>
+    </Link>
   );
 }
 
@@ -70,13 +66,11 @@ function ArticleCard({
   index,
   t,
   imageUrl,
-  onOpen,
 }: {
   article: ArticleCardData;
   index: number;
   t: ReturnType<typeof useTranslations>;
-  imageUrl?: string;
-  onOpen: () => void;
+  imageUrl?: string | null;
 }) {
   return (
     <GlassCard
@@ -87,12 +81,14 @@ function ArticleCard({
       transition={{ duration: 0.5, delay: index * 0.1 }}
       className="flex flex-col p-5 sm:p-6"
     >
-      <MediaImage
-        src={imageUrl || `/images/articles/${article.key}.jpg`}
-        alt={t(`items.${article.key}.title`)}
-        icon={article.icon}
-        ratio="video"
-      />
+      <Link href={`/articles/${article.key}`}>
+        <MediaImage
+          src={imageUrl}
+          alt={t(`items.${article.key}.title`)}
+          icon={article.icon}
+          ratio="video"
+        />
+      </Link>
       <CategoryBadge category={article.category} label={t(`categories.${article.category}`)} className="mt-4" />
       <h4 className="mt-3 text-base font-bold text-brand-ink">{t(`items.${article.key}.title`)}</h4>
       <p className="line-clamp-3 mt-2 flex-1 text-sm leading-relaxed text-brand-ink-muted">
@@ -100,7 +96,7 @@ function ArticleCard({
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <ReadTime minutes={article.readTime} label={t("readTimeLabel")} />
-        <ReadMoreButton label={t("readMoreLabel")} onClick={onOpen} />
+        <ReadMoreLink label={t("readMoreLabel")} href={`/articles/${article.key}`} />
       </div>
     </GlassCard>
   );
@@ -108,10 +104,7 @@ function ArticleCard({
 
 export function ArticlesSection({ items = [] }: { items?: DynamicItem[] }) {
   const t = useTranslations("articlesPage.section");
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const openArticle = allArticles.find((a) => a.key === openKey);
-  const openParagraphs = openArticle ? t(`items.${openArticle.key}.content`).split("\n\n") : [];
-  const imageFor = (key: string) => findItem(items, key)?.image_url || `/images/articles/${key}.jpg`;
+  const imageFor = (key: string) => findItem(items, key)?.image_url;
 
   return (
     <section className="relative py-20 sm:py-28">
@@ -127,13 +120,15 @@ export function ArticlesSection({ items = [] }: { items?: DynamicItem[] }) {
           transition={{ duration: 0.6 }}
           className="glow-border glass-strong mt-14 grid overflow-hidden rounded-[2rem] lg:grid-cols-2"
         >
-          <MediaImage
-            src={imageFor(featuredArticle.key)}
-            alt={t(`items.${featuredArticle.key}.title`)}
-            icon={featuredArticle.icon}
-            ratio="video"
-            className="h-full rounded-none"
-          />
+          <Link href={`/articles/${featuredArticle.key}`} className="h-full">
+            <MediaImage
+              src={imageFor(featuredArticle.key)}
+              alt={t(`items.${featuredArticle.key}.title`)}
+              icon={featuredArticle.icon}
+              ratio="video"
+              className="h-full rounded-none"
+            />
+          </Link>
           <div className="flex flex-col justify-center p-6 sm:p-10">
             <CategoryBadge category={featuredArticle.category} label={t(`categories.${featuredArticle.category}`)} />
             <h3 className="mt-4 text-xl font-extrabold leading-snug text-brand-ink sm:text-2xl lg:text-3xl">
@@ -144,7 +139,7 @@ export function ArticlesSection({ items = [] }: { items?: DynamicItem[] }) {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <ReadTime minutes={featuredArticle.readTime} label={t("readTimeLabel")} />
-              <ReadMoreButton label={t("readMoreLabel")} onClick={() => setOpenKey(featuredArticle.key)} />
+              <ReadMoreLink label={t("readMoreLabel")} href={`/articles/${featuredArticle.key}`} />
             </div>
           </div>
         </motion.div>
@@ -152,89 +147,17 @@ export function ArticlesSection({ items = [] }: { items?: DynamicItem[] }) {
         {/* 3 articles */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articleList.map((article, i) => (
-            <ArticleCard
-              key={article.key}
-              article={article}
-              index={i}
-              t={t}
-              imageUrl={imageFor(article.key)}
-              onOpen={() => setOpenKey(article.key)}
-            />
+            <ArticleCard key={article.key} article={article} index={i} t={t} imageUrl={imageFor(article.key)} />
           ))}
         </div>
 
         {/* 3 more articles */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {articleGrid.map((article, i) => (
-            <ArticleCard
-              key={article.key}
-              article={article}
-              index={i}
-              t={t}
-              imageUrl={imageFor(article.key)}
-              onOpen={() => setOpenKey(article.key)}
-            />
+            <ArticleCard key={article.key} article={article} index={i} t={t} imageUrl={imageFor(article.key)} />
           ))}
         </div>
       </div>
-
-      <AnimatePresence>
-        {openArticle && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpenKey(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-surface/90 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl"
-            >
-              <button
-                onClick={() => setOpenKey(null)}
-                className="glass absolute -top-4 -end-4 z-10 flex size-10 items-center justify-center rounded-full text-brand-ink"
-                aria-label={t("closeAria")}
-              >
-                <X className="size-5" />
-              </button>
-
-              <div className="glass-strong max-h-[85vh] overflow-y-auto rounded-3xl p-6 sm:p-8">
-                <MediaImage
-                  src={imageFor(openArticle.key)}
-                  alt={t(`items.${openArticle.key}.title`)}
-                  icon={openArticle.icon}
-                  ratio="video"
-                  iconClassName="size-14"
-                />
-                <CategoryBadge
-                  category={openArticle.category}
-                  label={t(`categories.${openArticle.category}`)}
-                  className="mt-5"
-                />
-                <h3 className="mt-4 text-xl font-extrabold leading-snug text-brand-ink sm:text-2xl">
-                  {t(`items.${openArticle.key}.title`)}
-                </h3>
-                <div className="mt-2">
-                  <ReadTime minutes={openArticle.readTime} label={t("readTimeLabel")} />
-                </div>
-
-                <div className="mt-6 space-y-4">
-                  {openParagraphs.map((paragraph, i) => (
-                    <p key={i} className="text-sm leading-relaxed text-brand-ink-muted sm:text-base">
-                      {paragraph}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

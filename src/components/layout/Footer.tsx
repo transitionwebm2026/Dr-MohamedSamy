@@ -54,7 +54,7 @@ export function Footer({
     : { showPhone: true, showWhatsapp: true, showEmail: true, showAddress: true };
   const bottom: FooterData["bottom"] = data
     ? data.bottom
-    : { credit: { name: "Transition", url: "https://transitioneg.com/", logoUrl: "/images/logo-01.png" } };
+    : { credit: { name: "Transition", url: "https://transitioneg.com/", logoUrl: "/images/logo-01.webp" } };
 
   const links =
     quickLinks?.links ?? siteConfig.navLinks.map((item) => ({ key: item.key, href: item.href, label: t(item.key) }));

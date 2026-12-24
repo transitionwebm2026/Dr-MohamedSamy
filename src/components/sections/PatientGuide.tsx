@@ -1,7 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ListChecks, Sparkle } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -18,7 +15,6 @@ function AccordionGroup({
   label: string;
 }) {
   const t = useTranslations(`guide.${phase}`);
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
     <div className="glass-strong rounded-3xl p-5 sm:p-7">
@@ -29,47 +25,26 @@ function AccordionGroup({
         <h3 className="text-lg font-extrabold text-brand-ink sm:text-xl">{label}</h3>
       </div>
 
+      {/* Native <details>: no JS, content stays in the DOM for crawlers, and the
+          shared `name` makes it behave like an accordion (one open at a time). */}
       <div className="space-y-3">
-        {items.map((item, i) => {
-          const isOpen = openIndex === i;
-          return (
-            <div key={item.key} className="glass overflow-hidden rounded-2xl">
-              <button
-                onClick={() => setOpenIndex(isOpen ? null : i)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start"
-              >
-                <span className="flex items-center gap-3">
-                  <Sparkle className="size-4 shrink-0 text-brand-rose" />
-                  <span className="text-sm font-bold text-brand-ink sm:text-base">
-                    {t(`${item.key}.title`)}
-                  </span>
-                </span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 180 : 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="shrink-0 text-brand-ink-muted"
-                >
-                  <ChevronDown className="size-5" />
-                </motion.span>
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-5 pb-4 text-sm leading-relaxed text-brand-ink-muted">
-                      {t(`${item.key}.content`)}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+        {items.map((item, i) => (
+          <details
+            key={item.key}
+            name={`guide-${phase}`}
+            open={i === 0}
+            className="group glass overflow-hidden rounded-2xl"
+          >
+            <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-start [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-3">
+                <Sparkle className="size-4 shrink-0 text-brand-rose" />
+                <span className="text-sm font-bold text-brand-ink sm:text-base">{t(`${item.key}.title`)}</span>
+              </span>
+              <ChevronDown className="size-5 shrink-0 text-brand-ink-muted transition-transform duration-300 group-open:rotate-180" />
+            </summary>
+            <p className="px-5 pb-4 text-sm leading-relaxed text-brand-ink-muted">{t(`${item.key}.content`)}</p>
+          </details>
+        ))}
       </div>
     </div>
   );

@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { SiteLogo } from "@/components/ui/SiteLogo";
+import { siteConfig } from "@/lib/site-config";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  robots: { index: false, follow: false },
+};
 
 /**
  * The one global 404 a static host falls back to for any URL that matches

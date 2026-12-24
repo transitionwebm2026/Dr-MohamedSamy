@@ -1,5 +1,4 @@
-"use client";
-
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { BadgeCheck, Quote, Star } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -55,10 +54,11 @@ export function ReviewsBentoGrid({ items = [] }: { items?: DynamicItem[] }) {
             >
               <div className="flex items-center justify-between gap-2">
                 {photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- small avatar, remote upload from the dashboard
-                  <img
+                  <Image
                     src={photo}
                     alt={t(`items.${review.key}.name`)}
+                    width={44}
+                    height={44}
                     className="size-11 shrink-0 rounded-full object-cover"
                   />
                 ) : (

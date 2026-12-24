@@ -1,6 +1,4 @@
-"use client";
-
-import { motion, type HTMLMotionProps } from "framer-motion";
+import type { ComponentPropsWithoutRef } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -19,12 +17,12 @@ type BaseProps = {
 type ButtonAsLink = BaseProps & {
   href: string;
   onClick?: never;
-} & Omit<HTMLMotionProps<"a">, "href" | "className" | "children">;
+} & Omit<ComponentPropsWithoutRef<"a">, "href" | "className" | "children">;
 
 type ButtonAsButton = BaseProps & {
   href?: never;
   onClick?: () => void;
-} & Omit<HTMLMotionProps<"button">, "onClick" | "className" | "children">;
+} & Omit<ComponentPropsWithoutRef<"button">, "onClick" | "className" | "children">;
 
 type LiquidButtonProps = ButtonAsLink | ButtonAsButton;
 
@@ -61,7 +59,7 @@ export function LiquidButton(props: LiquidButtonProps) {
 
   const sharedClassName = cn(
     "group relative inline-flex items-center justify-center overflow-hidden rounded-3xl px-7 py-3.5 text-sm font-bold tracking-wide backdrop-blur-md transition-all duration-300 sm:text-base",
-    "hover:-translate-y-0.5 hover:shadow-[0_14px_40px_-10px_rgba(225,148,159,0.55)] active:translate-y-0",
+    "active:scale-[0.97] hover:-translate-y-0.5 hover:shadow-[0_14px_40px_-10px_rgba(225,148,159,0.55)] active:translate-y-0",
     variantClasses[variant],
     className,
   );
@@ -76,32 +74,30 @@ export function LiquidButton(props: LiquidButtonProps) {
     }
     if (href.startsWith("#")) {
       return (
-        <motion.a href={href} whileTap={{ scale: 0.96 }} className={sharedClassName} {...(rest as HTMLMotionProps<"a">)}>
+        <a href={href} className={sharedClassName} {...(rest as ComponentPropsWithoutRef<"a">)}>
           {content}
-        </motion.a>
+        </a>
       );
     }
     return (
-      <motion.a
+      <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        whileTap={{ scale: 0.96 }}
         className={sharedClassName}
-        {...(rest as HTMLMotionProps<"a">)}
+        {...(rest as ComponentPropsWithoutRef<"a">)}
       >
         {content}
-      </motion.a>
+      </a>
     );
   }
 
   return (
-    <motion.button
-      whileTap={{ scale: 0.96 }}
+    <button
       className={sharedClassName}
-      {...(rest as HTMLMotionProps<"button">)}
+      {...(rest as ComponentPropsWithoutRef<"button">)}
     >
       {content}
-    </motion.button>
+    </button>
   );
 }

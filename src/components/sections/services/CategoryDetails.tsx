@@ -1,5 +1,3 @@
-"use client";
-
 import { useTranslations } from "next-intl";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -50,7 +48,7 @@ export function CategoryDetails({
               transition={{ duration: 0.5, delay: i * 0.1 }}
             >
               <MediaImage
-                src={findItem(dbItems, item.key)?.image_url || `/images/services/${item.key}.jpg`}
+                src={findItem(dbItems, item.key)?.image_url}
                 alt={t(`items.${item.key}.title`)}
                 icon={item.icon}
                 ratio="video"

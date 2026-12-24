@@ -42,7 +42,7 @@ export function CategorySelector({ items = [] }: { items?: DynamicItem[] }) {
               className="cursor-pointer text-start"
             >
               <MediaImage
-                src={findItem(items, category.key)?.image_url || `/images/services/${category.key}.jpg`}
+                src={findItem(items, category.key)?.image_url}
                 alt={t(`items.${category.key}.title`)}
                 icon={category.icon}
                 ratio="video"

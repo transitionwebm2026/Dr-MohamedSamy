@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const DEFAULT_LOGO = "/images/logo-icon.png";
+const DEFAULT_LOGO = "/images/logo-icon.webp";
 
 /** The clinic logo, uploaded from the dashboard or the built-in default — both go through next/image. */
 export function SiteLogo({

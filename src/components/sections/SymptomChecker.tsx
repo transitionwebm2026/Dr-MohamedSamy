@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -34,7 +32,7 @@ export function SymptomChecker({ items = [] }: { items?: DynamicItem[] }) {
                 className="flex flex-col p-5 sm:p-6"
               >
                 <MediaImage
-                  src={findItem(items, card.key)?.image_url || `/images/home/${card.key}.jpg`}
+                  src={findItem(items, card.key)?.image_url}
                   alt={t(`items.${card.key}.title`)}
                   icon={Icon}
                   ratio="video"

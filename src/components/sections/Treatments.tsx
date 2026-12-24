@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { ArrowLeft } from "lucide-react";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -35,7 +33,7 @@ export function Treatments({ items = [] }: { items?: DynamicItem[] }) {
                 className="flex flex-col p-5 sm:p-6"
               >
                 <MediaImage
-                  src={findItem(items, item.key)?.image_url || `/images/home/${item.key}.jpg`}
+                  src={findItem(items, item.key)?.image_url}
                   alt={t(`items.${item.key}.title`)}
                   icon={Icon}
                   ratio="video"

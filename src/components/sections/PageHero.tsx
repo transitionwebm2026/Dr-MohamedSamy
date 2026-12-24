@@ -1,11 +1,9 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChevronDown, Phone, type LucideIcon } from "lucide-react";
 import { LiquidButton } from "@/components/ui/LiquidButton";
-import { useSiteSettings } from "@/components/layout/SiteSettingsProvider";
+import { getLayoutData } from "@/lib/cms/layout";
 import { socialIcon } from "@/components/ui/socialIcons";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +25,7 @@ function HeroBackground({ src }: { src?: string }) {
   return (
     <div className="absolute inset-0 -z-20 overflow-hidden">
       <Image
-        src={src || "/images/hero-doctor.jpg"}
+        src={src || "/images/hero-doctor.webp"}
         alt=""
         fill
         priority
@@ -53,12 +51,10 @@ function HeroBackground({ src }: { src?: string }) {
       <div className="absolute inset-0 bg-gradient-to-b from-brand-surface/90 via-brand-surface/75 to-brand-surface/95 lg:hidden" />
 
       {particlePositions.map((p, i) => (
-        <motion.span
+        <span
           key={i}
-          className="absolute size-1.5 rounded-full bg-brand-rose/60"
-          style={{ top: p.top, left: p.left }}
-          animate={{ y: [0, -18, 0], opacity: [0.2, 0.8, 0.2] }}
-          transition={{ duration: 5 + (i % 4), repeat: Infinity, ease: "easeInOut", delay: i * 0.4 }}
+          className={cn("ambient-particle absolute size-1.5 rounded-full bg-brand-rose/60", i >= 3 && "hidden sm:block")}
+          style={{ top: p.top, left: p.left, animationDuration: `${5 + (i % 4)}s`, animationDelay: `${i * 0.4}s` }}
         />
       ))}
 
@@ -67,16 +63,14 @@ function HeroBackground({ src }: { src?: string }) {
   );
 }
 
-function ContactPanel() {
-  const t = useTranslations("hero");
-  const settings = useSiteSettings();
+async function ContactPanel() {
+  const t = await getTranslations("hero");
+  const { settings } = await getLayoutData(await getLocale());
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.45, ease: "easeOut" }}
-      className="glass-strong flex w-full flex-col items-center gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:gap-4"
+    <div
+      style={{ animationDelay: "0.3s" }}
+      className="animate-fade-up glass-strong flex w-full flex-col items-center gap-3 rounded-3xl px-4 py-3 sm:flex-row sm:gap-4"
     >
       <a
         href={`tel:${settings.phone}`}
@@ -108,7 +102,7 @@ function ContactPanel() {
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -145,12 +139,7 @@ export function PageHero({
       <HeroBackground src={backgroundImage} />
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-start"
-        >
+        <div className="animate-fade-up mx-auto max-w-2xl text-center lg:mx-0 lg:text-start">
           <h1 className="text-balance-ar text-[1.7rem] font-extrabold leading-[1.25] text-brand-ink min-[400px]:text-3xl sm:text-4xl lg:text-5xl">
             {titleLine1}
             <span className="mt-1.5 block gradient-brand-text">{titleLine2}</span>
@@ -184,16 +173,12 @@ export function PageHero({
 
             <ContactPanel />
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      <motion.div
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 text-brand-ink-muted"
-      >
-        <ChevronDown className="size-6" />
-      </motion.div>
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-brand-ink-muted">
+        <ChevronDown className="animate-nudge-down size-6" />
+      </div>
     </section>
   );
 }

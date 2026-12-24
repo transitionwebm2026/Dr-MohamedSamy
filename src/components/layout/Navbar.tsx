@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
 import { siteConfig } from "@/lib/site-config";
@@ -114,15 +113,8 @@ export function Navbar({ data }: { data: NavbarData | null }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-            className="mx-4 mt-2 lg:hidden"
-          >
+      {open && (
+          <div className="animate-drop-in mx-4 mt-2 lg:hidden">
             <div className="glass-strong flex flex-col gap-1 rounded-2xl bg-brand-surface! p-3">
               {links.map((item) => {
                 const active = !item.href.includes("#") && pathname === item.href;
@@ -154,9 +146,8 @@ export function Navbar({ data }: { data: NavbarData | null }) {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 }

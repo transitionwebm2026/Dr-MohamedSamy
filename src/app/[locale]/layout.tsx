@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Tajawal } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import "../globals.css";
-import "swiper/css";
 import { routing } from "@/i18n/routing";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -50,7 +49,11 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
+type Props = {
+  children: React.ReactNode;
+  modal: React.ReactNode;
+  params: Promise<{ locale: string }>;
+};
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
@@ -110,7 +113,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   };
 }
 
-export default async function LocaleLayout({ children, params }: Props) {
+export default async function LocaleLayout({ children, modal, params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -122,9 +125,23 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { settings, navbar, footer, locations } = await getLayoutData(locale);
   const siteUrl = await getSiteUrl();
 
+  // Only the namespaces that client components read via useTranslations() are
+  // serialized into the page; everything else renders on the server. Sending the
+  // whole catalogue bloated every page's HTML by tens of KB.
+  const all = (await getMessages()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const clientMessages = {
+    nav: all.nav,
+    site: all.site,
+    about: all.about,
+    aboutPage: { video: all.aboutPage?.video },
+    contactPage: { form: all.contactPage?.form },
+    servicesPage: { categories: all.servicesPage?.categories },
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Physician",
+    "@id": `${siteUrl}/#physician`,
     name: t("nameEn"),
     alternateName: t("name"),
     medicalSpecialty: ["Gastroenterology", "Hepatology", "Endoscopy"],
@@ -167,18 +184,19 @@ export default async function LocaleLayout({ children, params }: Props) {
         />
       </head>
       <body
-        className={`flex min-h-full flex-col overflow-x-hidden ${locale === "ar" ? "font-tajawal" : "font-montserrat"}`}
+        className={`flex min-h-full flex-col overflow-x-clip ${locale === "ar" ? "font-tajawal" : "font-montserrat"}`}
       >
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           <SiteSettingsProvider value={settings}>
             <ScrollToTop />
             <Navbar data={navbar} />
             <main className="flex-1">{children}</main>
             <Footer data={footer} settings={settings} locations={locations} />
             <div className="fixed bottom-4 left-4 z-40 flex flex-col items-center gap-2.5 sm:bottom-6 sm:left-6 sm:gap-3">
-              <WhatsAppButton />
-              <CallButton />
+              <WhatsAppButton href={settings.whatsapp} />
+              <CallButton phone={settings.phone} />
             </div>
+            {modal}
           </SiteSettingsProvider>
         </NextIntlClientProvider>
       </body>

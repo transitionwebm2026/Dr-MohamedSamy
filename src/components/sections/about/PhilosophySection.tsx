@@ -1,6 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
@@ -26,13 +24,11 @@ export function PhilosophySection() {
               whileHover={{ y: -4 }}
               className="glow-border glass group relative flex items-start gap-5 overflow-hidden rounded-3xl p-6 transition-colors duration-300 hover:border-brand-rose/50 sm:p-7"
             >
-              <motion.span
-                whileHover={{ rotate: 8, scale: 1.08 }}
-                transition={{ type: "spring", stiffness: 300, damping: 15 }}
+              <span
                 className="gradient-brand flex size-14 shrink-0 items-center justify-center rounded-2xl shadow-[0_10px_28px_-10px_rgba(110,75,152,0.65)]"
               >
                 <point.icon className="size-6 text-white" />
-              </motion.span>
+              </span>
               <div>
                 <h3 className="text-lg font-bold text-brand-ink">{t(`items.${point.key}.title`)}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-brand-ink-muted">

@@ -1,29 +1,20 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
-import { useSiteSettings } from "@/components/layout/SiteSettingsProvider";
 
-export function CallButton() {
+export function CallButton({ phone }: { phone: string }) {
   const t = useTranslations("callButton");
-  const { phone } = useSiteSettings();
 
   return (
-    <motion.a
+    <a
       href={`tel:${phone}`}
-      initial={{ opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5, delay: 0.5 }}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.94 }}
+      style={{ animationDelay: "0.5s" }}
       aria-label={t("tooltip")}
-      className="gradient-brand group relative flex size-12 items-center sm:size-14 justify-center rounded-full text-white shadow-[0_10px_35px_-8px_rgba(110,75,152,0.75)]"
+      className="animate-pop-in gradient-brand group relative flex size-12 items-center justify-center rounded-full text-white shadow-[0_10px_35px_-8px_rgba(110,75,152,0.75)] transition-transform duration-200 hover:scale-105 active:scale-95 sm:size-14"
     >
       <Phone className="size-5 sm:size-6" />
       <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-brand-dark px-3 py-1.5 text-xs font-bold text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100">
         {t("tooltip")}
       </span>
-    </motion.a>
+    </a>
   );
 }

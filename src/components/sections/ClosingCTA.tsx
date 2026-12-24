@@ -1,14 +1,11 @@
-"use client";
-
 import Image from "next/image";
-import { type PointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { CheckCheck, HeartPulse, Mic, PhoneCall } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { FaWhatsapp } from "react-icons/fa6";
 import { AmbientBackground } from "@/components/ui/AmbientBackground";
 import { LiquidButton } from "@/components/ui/LiquidButton";
-import { useSiteSettings } from "@/components/layout/SiteSettingsProvider";
+import { getLayoutData } from "@/lib/cms/layout";
 
 type ClosingCTAProps = {
   id?: string;
@@ -26,7 +23,6 @@ const chatCopy = {
 };
 
 const cardFade = "linear-gradient(to bottom, black 78%, transparent 100%)";
-const springConfig = { stiffness: 110, damping: 20, mass: 0.4 };
 
 /**
  * The shared "closing CTA" every page ends on: a phone lying flat in
@@ -35,7 +31,7 @@ const springConfig = { stiffness: 110, damping: 20, mass: 0.4 };
  * Articles, Contact) — only the copy and the primary button's destination
  * change per page.
  */
-export function ClosingCTA({
+export async function ClosingCTA({
   id,
   title,
   titleHighlight,
@@ -44,55 +40,28 @@ export function ClosingCTA({
   contactHref,
   whatsappLabel,
 }: ClosingCTAProps) {
-  const { whatsapp } = useSiteSettings();
-  const tSite = useTranslations("site");
+  const locale = await getLocale();
+  const { settings } = await getLayoutData(locale);
+  const { whatsapp } = settings;
+  const tSite = await getTranslations("site");
   const doctorName = tSite("name");
-  const chat = chatCopy[useLocale() === "ar" ? "ar" : "en"];
-  const reduceMotion = useReducedMotion();
-
-  // pointer position over the scene, -0.5..0.5 on each axis, drives the 3D tilt
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, springConfig);
-  const sy = useSpring(py, springConfig);
-  const cardRotateX = useTransform(sy, [-0.5, 0.5], [12, 0]);
-  const cardRotateY = useTransform(sx, [-0.5, 0.5], [-8, 8]);
-  const whatsappX = useTransform(sx, [-0.5, 0.5], [-26, 26]);
-  const whatsappY = useTransform(sy, [-0.5, 0.5], [-18, 18]);
-  const callX = useTransform(sx, [-0.5, 0.5], [22, -22]);
-  const callY = useTransform(sy, [-0.5, 0.5], [16, -16]);
-
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || e.pointerType === "touch") return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    px.set((e.clientX - rect.left) / rect.width - 0.5);
-    py.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-  const handlePointerLeave = () => {
-    px.set(0);
-    py.set(0);
-  };
+  const chat = chatCopy[locale === "ar" ? "ar" : "en"];
+  // "tel" = call the dashboard-managed phone number
+  const primaryHref = contactHref === "tel" ? `tel:${settings.phone}` : contactHref;
 
   return (
-    <section id={id} className="relative overflow-hidden py-14 sm:py-16">
+    <section id={id} className="relative overflow-clip py-14 sm:py-16">
       <AmbientBackground variant="hero" />
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div onPointerMove={handlePointerMove} onPointerLeave={handlePointerLeave} className="relative mx-auto">
+        <div className="relative mx-auto">
           {/* the card, rising out of the phone */}
           <motion.div
-            initial={{ opacity: 0, y: 110, scale: 0.88 }}
+            initial={{ opacity: 0, y: 80, scale: 0.9 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ type: "spring", stiffness: 80, damping: 18, delay: 0.15 }}
             className="relative z-20 mx-auto max-w-4xl"
           >
-            <motion.div
-              style={reduceMotion ? undefined : { rotateX: cardRotateX, rotateY: cardRotateY, transformPerspective: 1400 }}
-              animate={reduceMotion ? undefined : { y: [0, -10, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="relative"
-            >
+            <div className="animate-float-y relative">
               {/* the card fades into the phone's light at its base */}
               <div className="relative pt-4" style={{ maskImage: cardFade, WebkitMaskImage: cardFade }}>
                 {/* stacked layers behind the card for depth */}
@@ -120,16 +89,14 @@ export function ClosingCTA({
                         <stop offset="100%" stopColor="var(--color-brand-light)" stopOpacity="0" />
                       </linearGradient>
                     </defs>
-                    <motion.path
+                    <path
                       d="M0 20 H140 L155 4 L172 34 L188 12 L200 20 H400"
+                      pathLength="1"
                       stroke="url(#cta-pulse-gradient)"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      initial={{ pathLength: 0, opacity: 0 }}
-                      whileInView={{ pathLength: 1, opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.8, ease: "easeInOut" }}
+                      className="reveal-draw"
                     />
                   </svg>
 
@@ -142,7 +109,7 @@ export function ClosingCTA({
                   </p>
 
                   <div className="relative mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                    <LiquidButton href={contactHref} variant="primary" icon={PhoneCall} iconPosition="start">
+                    <LiquidButton href={primaryHref} variant="primary" icon={PhoneCall} iconPosition="start">
                       {contactLabel}
                     </LiquidButton>
                     <LiquidButton href={whatsapp} variant="whatsapp" icon={FaWhatsapp} iconPosition="start">
@@ -153,54 +120,26 @@ export function ClosingCTA({
               </div>
 
               {/* whatsapp bubble hovering off the card's top corner */}
-              <motion.div
-                style={reduceMotion ? undefined : { x: whatsappX, y: whatsappY }}
-                className="absolute -top-4 -start-3 z-30 sm:-start-9 sm:-top-6"
-                aria-hidden="true"
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.3 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.7, duration: 0.55, type: "spring", stiffness: 260, damping: 14 }}
+              <div className="absolute -top-4 -start-3 z-30 sm:-start-9 sm:-top-6" aria-hidden="true">
+                <span
+                  style={{ animationDuration: "3s" }}
+                  className="animate-float-y relative flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-[#3ee083] to-brand-whatsapp shadow-[0_22px_40px_-10px_rgba(37,211,102,0.7)] sm:size-[4.25rem]"
                 >
-                  <motion.span
-                    animate={reduceMotion ? undefined : { y: [0, -8, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                    className="relative flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-[#3ee083] to-brand-whatsapp shadow-[0_22px_40px_-10px_rgba(37,211,102,0.7)] sm:size-[4.25rem]"
-                  >
-                    <motion.span
-                      animate={reduceMotion ? undefined : { scale: [1, 1.6], opacity: [0.5, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
-                      className="absolute inset-0 rounded-full bg-brand-whatsapp"
-                    />
-                    <FaWhatsapp className="relative size-7 text-white sm:size-8" />
-                  </motion.span>
-                </motion.div>
-              </motion.div>
+                  <span className="absolute inset-0 animate-ping rounded-full bg-brand-whatsapp/50" />
+                  <FaWhatsapp className="relative size-7 text-white sm:size-8" />
+                </span>
+              </div>
 
               {/* call bubble hovering off the opposite edge */}
-              <motion.div
-                style={reduceMotion ? undefined : { x: callX, y: callY }}
-                className="absolute -end-2 bottom-16 z-30 sm:-end-8 sm:bottom-auto sm:top-[42%]"
-                aria-hidden="true"
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.3 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.9, duration: 0.55, type: "spring", stiffness: 260, damping: 14 }}
+              <div className="absolute -end-2 bottom-16 z-30 sm:-end-8 sm:bottom-auto sm:top-[42%]" aria-hidden="true">
+                <span
+                  style={{ animationDuration: "3.4s", animationDelay: "0.3s" }}
+                  className="animate-float-y gradient-brand flex size-11 items-center justify-center rounded-full border border-white/25 shadow-[0_22px_40px_-10px_rgba(110,75,152,0.8)] sm:size-[3.75rem]"
                 >
-                  <motion.span
-                    animate={reduceMotion ? undefined : { y: [0, 10, 0] }}
-                    transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
-                    className="gradient-brand flex size-11 items-center justify-center rounded-full border border-white/25 shadow-[0_22px_40px_-10px_rgba(110,75,152,0.8)] sm:size-[3.75rem]"
-                  >
-                    <PhoneCall className="size-5 text-white sm:size-7" />
-                  </motion.span>
-                </motion.div>
-              </motion.div>
-            </motion.div>
+                  <PhoneCall className="size-5 text-white sm:size-7" />
+                </span>
+              </div>
+            </div>
           </motion.div>
 
           {/* the phone, lying flat on a surface in perspective */}
@@ -211,8 +150,6 @@ export function ClosingCTA({
             <motion.div
               initial={{ opacity: 0, y: 60 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
               className="absolute left-1/2 top-[-3.1rem] -translate-x-1/2 sm:top-[-1.9rem] lg:top-[-0.75rem]"
             >
               <div
@@ -237,7 +174,7 @@ export function ClosingCTA({
                       <div className="flex h-full w-full flex-col pl-3.5">
                         <div className="flex items-center gap-2.5 bg-[#1f2c34] px-4 py-2.5">
                           <Image
-                            src="/images/logo-icon.png"
+                            src="/images/logo-icon.webp"
                             alt=""
                             width={28}
                             height={28}
@@ -275,9 +212,7 @@ export function ClosingCTA({
             <motion.div
               initial={{ opacity: 0, scaleY: 0 }}
               whileInView={{ opacity: 1, scaleY: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.9, delay: 0.35, ease: "easeOut" }}
-              style={{ originY: 1, clipPath: "polygon(36% 100%, 64% 100%, 100% 0, 0 0)" }}
+              style={{ transformOrigin: "bottom", clipPath: "polygon(36% 100%, 64% 100%, 100% 0, 0 0)" }}
               className="absolute left-1/2 top-0 h-[4.4rem] w-[80%] -translate-x-1/2 bg-gradient-to-t from-brand-rose/60 via-brand-light/25 to-transparent mix-blend-screen sm:h-[5.5rem] lg:h-[6.75rem]"
             />
           </div>

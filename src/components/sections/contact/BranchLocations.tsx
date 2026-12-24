@@ -1,9 +1,8 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { motion } from "@/components/ui/motion";
 import { useLocale, useTranslations } from "next-intl";
 import { Clock, ExternalLink, MapPin, Phone } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { LazyIframe } from "@/components/ui/LazyIframe";
 import { extraLocalizedList, extraString } from "@/lib/cms/helpers";
 import type { DynamicItem } from "@/lib/supabase/types";
 
@@ -81,12 +80,10 @@ export function BranchLocations({ items = [] }: { items?: DynamicItem[] }) {
                 </div>
               </div>
 
-              <iframe
+              <LazyIframe
                 title={name}
                 src={`https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
-                className="min-h-[160px] w-full flex-1"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
+                className="min-h-[160px] w-full flex-1 bg-white/5"
               />
             </GlassCard>
           </motion.div>

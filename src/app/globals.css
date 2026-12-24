@@ -71,20 +71,30 @@ body {
 }
 
 /* ---------- Glassmorphism utilities ---------- */
+/* Blur is lighter below md: backdrop-filter is re-rasterised on every frame
+   behind it, which is the costly part on phone GPUs/CPUs. */
 @utility glass {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 8px 32px 0 rgba(21, 7, 38, 0.35);
+  @media (min-width: 768px) {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 @utility glass-strong {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 20px 60px -10px rgba(41, 11, 76, 0.55);
+  @media (min-width: 768px) {
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+  }
 }
 
 @utility gradient-brand {
@@ -180,19 +190,144 @@ body {
   to { transform: translateX(-50%); }
 }
 
-/* ---------- Swiper brand overrides ---------- */
-.swiper-pagination-bullet {
-  background: var(--color-brand-ink-muted);
-  opacity: 0.4;
-  width: 8px;
-  height: 8px;
-  transition: all 0.3s ease;
+@keyframes ambient-particle {
+  0%, 100% { transform: translateY(0); opacity: 0.2; }
+  50% { transform: translateY(-18px); opacity: 0.8; }
 }
-.swiper-pagination-bullet-active {
-  background: var(--color-brand-rose);
-  opacity: 1;
-  width: 24px;
-  border-radius: 999px;
+
+.ambient-particle {
+  animation: ambient-particle 6s ease-in-out infinite;
+}
+
+/* Above-the-fold entrance runs from CSS so the hero text is painted with the
+   server HTML instead of staying opacity:0 until React hydrates (that wait was
+   the whole LCP on phones). */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.5s ease-out both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-drop-in {
+  animation: drop-in 0.25s ease-out both;
+}
+
+@keyframes nudge-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(10px); }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+.animate-nudge-down {
+  animation: nudge-down 2s ease-in-out infinite;
+}
+
+/* Scroll reveal — pure CSS (no framer-motion / no JS). Elements are fully
+   visible by default; only browsers that support scroll-driven animations get
+   the fade/slide-in, so nothing can get stuck hidden. Offsets come from the
+   --r-* custom properties set by components/ui/motion.tsx. */
+@keyframes reveal-in {
+  from {
+    opacity: var(--r-o, 0);
+    transform: translate(var(--r-x, 0px), var(--r-y, 0px)) scale(var(--r-sx, 1), var(--r-sy, 1));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+.animate-float-y { animation: float-y 5s ease-in-out infinite; }
+.animate-spin-slow { animation: spin-slow 40s linear infinite; }
+.animate-pulse-soft { animation: pulse-soft 2.2s ease-in-out infinite; }
+
+@keyframes draw-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal-draw {
+    stroke-dasharray: 1;
+    animation: draw-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+  .reveal {
+    animation: reveal-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry var(--r-start, 0%) entry min(calc(var(--r-start, 0%) + 70%), 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-particle,
+  .animate-fade-up,
+  .animate-nudge-down,
+  .animate-pop-in,
+  .animate-fade-in,
+  .animate-drop-in,
+  .animate-float-y,
+  .animate-spin-slow,
+  .animate-pulse-soft,
+  .reveal,
+  .reveal-draw {
+    animation: none;
+  }
+}
+
+/* Off-screen sections skip style/layout/paint until they get near the viewport —
+   the biggest remaining main-thread cost on long pages. The first section (hero)
+   is excluded so the LCP is never deferred. */
+main section:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .shimmer-text {

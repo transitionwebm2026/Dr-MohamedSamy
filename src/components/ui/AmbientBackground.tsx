@@ -1,6 +1,3 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type AmbientBackgroundProps = {
@@ -13,6 +10,11 @@ type AmbientBackgroundProps = {
  * purple glow at the very top of the section — strongest in the top-right
  * corner, fading out downward — so each section "starts" with it and nothing
  * else tints the rest of the page.
+ *
+ * The floating particles are pure CSS (compositor-only transform/opacity), and
+ * only the first three render on phones: this component sits in every section,
+ * so JS-driven infinite animations here multiplied into dozens of main-thread
+ * animations per page.
  */
 export function AmbientBackground({ variant = "section", className }: AmbientBackgroundProps) {
   const h = variant === "hero" ? 560 : 420;
@@ -31,18 +33,18 @@ export function AmbientBackground({ variant = "section", className }: AmbientBac
         }}
       />
 
-      {/* subtle floating particles */}
       {particlePositions.map((p, i) => (
-        <motion.span
+        <span
           key={i}
-          className="absolute size-1.5 rounded-full bg-brand-rose/60"
-          style={{ top: p.top, left: p.left }}
-          animate={{ y: [0, -18, 0], opacity: [0.2, 0.8, 0.2] }}
-          transition={{
-            duration: 5 + (i % 4),
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: i * 0.4,
+          className={cn(
+            "ambient-particle absolute size-1.5 rounded-full bg-brand-rose/60",
+            i >= 3 && "hidden sm:block",
+          )}
+          style={{
+            top: p.top,
+            left: p.left,
+            animationDuration: `${5 + (i % 4)}s`,
+            animationDelay: `${i * 0.4}s`,
           }}
         />
       ))}
